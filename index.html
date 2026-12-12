@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0B0F19" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
   <title>Deepak Kumar Singh | Software Developer (.NET &amp; Enterprise Web Portals)</title>
   <meta name="description" content="Portfolio of Deepak Kumar Singh — Software Developer with 3+ years of experience building scalable ASP.NET Core, MVC, Web API, and SQL Server enterprise web portals." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%236366F1'/%3E%3Cstop offset='100%25' stop-color='%2306B6D4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='800' font-size='24'%3EDKS%3C/text%3E%3C/svg%3E" />
@@ -12,32 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            display: ['Plus Jakarta Sans', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          },
-          colors: {
-            obsidian: '#0B0F19',
-            cardDark: '#111827',
-            indigoAccent: '#6366F1',
-            cyanAccent: '#06B6D4',
-          },
-          boxShadow: {
-            'glow-indigo': '0 0 40px -10px rgba(99, 102, 241, 0.35)',
-            'glow-cyan': '0 0 30px -8px rgba(6, 182, 212, 0.3)',
-          }
-        }
-      }
-    }
-  </script>
+  <link rel="stylesheet" href="./portfolio.css" />
   <style>
     /* Subtle architectural grid background */
     .bg-grid-pattern {
@@ -219,6 +197,14 @@
                 </svg>
                 <span>deepakcolab@gmail.com</span>
               </button>
+              <div id="install-app" hidden>
+                <button type="button" class="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-white dark:bg-[#111827] hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-white font-semibold text-sm sm:text-base border border-slate-200 dark:border-white/[0.1] hover:border-indigo-500/40 transition-all">
+                  <svg aria-hidden="true" class="w-4 h-4 text-indigo-500 dark:text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m-4-4 4 4 4-4M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" />
+                  </svg>
+                  <span>Install App</span>
+                </button>
+              </div>
             </div>
           </div>
 
@@ -889,12 +875,15 @@
                 <textarea id="sender-message" rows="4" required placeholder="Hi Deepak, we would love to discuss a Software Developer opportunity with you..." class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-[#0B0F19] border border-slate-200 dark:border-white/[0.1] text-slate-900 dark:text-white text-sm focus:outline-none focus:border-indigo-500 transition-colors resize-none"></textarea>
               </div>
 
-              <button id="contact-submit-btn" type="submit" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold text-sm shadow-lg shadow-indigo-500/25 hover:shadow-glow-indigo transition-all">
+              <div>
+                <p id="contact-connection-status" role="status" class="text-sm text-slate-600 dark:text-slate-300"></p>
+                <button id="contact-submit-btn" type="submit" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold text-sm shadow-lg shadow-indigo-500/25 hover:shadow-glow-indigo transition-all" aria-describedby="contact-connection-status">
                 <span id="contact-submit-text">Send Message</span>
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
                 </svg>
-              </button>
+                </button>
+              </div>
             </form>
           </div>
 
@@ -1192,8 +1181,20 @@
     });
 
     // 7. Interactive Message Form Submission (Direct Email via FormSubmit + Mailto Fallback)
+    const connectionStatus = document.getElementById('contact-connection-status');
+    function updateContactStatus() {
+      connectionStatus.textContent = navigator.onLine ? '' : 'You are offline. Reconnect to send your message.';
+    }
+    window.addEventListener('online', updateContactStatus);
+    window.addEventListener('offline', updateContactStatus);
+    updateContactStatus();
+
     document.getElementById('contact-form').addEventListener('submit', async function(e) {
       e.preventDefault();
+      if (!navigator.onLine) {
+        updateContactStatus();
+        return;
+      }
       const form = this;
       const name = document.getElementById('sender-name').value.trim();
       const email = document.getElementById('sender-email').value.trim();
@@ -1229,6 +1230,10 @@
           throw new Error('Form submission failed');
         }
       } catch (err) {
+        if (!navigator.onLine) {
+          updateContactStatus();
+          return;
+        }
         const mailtoBody = `Hi Deepak,%0D%0A%0D%0A${encodeURIComponent(message)}%0D%0A%0D%0ABest regards,%0D%0A${encodeURIComponent(name)} (${encodeURIComponent(email)})`;
         window.location.href = `mailto:deepakcolab@gmail.com?subject=${encodeURIComponent(subject)}&body=${mailtoBody}`;
         showToast('Opening your email app as fallback to send the message.');
@@ -1293,6 +1298,39 @@
       el.classList.add('opacity-0', 'translate-y-6', 'transition-all', 'duration-700', 'ease-out');
       observer.observe(el);
     });
+  </script>
+  <script>
+    const installAction = document.getElementById('install-app');
+    let installPrompt;
+
+    window.addEventListener('beforeinstallprompt', event => {
+      event.preventDefault();
+      installPrompt = event;
+      installAction.hidden = false;
+    });
+
+    installAction.querySelector('button').addEventListener('click', async () => {
+      if (!installPrompt) return;
+      const prompt = installPrompt;
+      installPrompt = null;
+      installAction.hidden = true;
+      try {
+        await prompt.prompt();
+      } catch (error) {
+        console.warn('Portfolio install prompt could not open.', error);
+      }
+    });
+
+    window.addEventListener('appinstalled', () => {
+      installPrompt = null;
+      installAction.hidden = true;
+    });
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(error => {
+        console.warn('Portfolio service worker registration failed.', error);
+      });
+    }
   </script>
 </body>
 </html>
